@@ -12,7 +12,7 @@ class WorkoutPlanExerciseService:
     def __init__(self, repository: WorkoutPlanExerciseRepository, exercise_repository: ExerciseRepository, workout_plan_service: WorkoutPlanService) -> None:
         self.repository = repository
         self.exercise_repository = exercise_repository
-        self.workout_plan = workout_plan_service
+        self.workout_plan_service = workout_plan_service
 
     async def create(self, plan_id: int, user_id: int,  data: CreateWorkoutPlanExercise) -> WorkoutPlanExercise:
         await self.workout_plan.get_by_id(plan_id=plan_id, user_id=user_id)
@@ -22,3 +22,7 @@ class WorkoutPlanExerciseService:
             raise ExerciseNotFoundError()
         
         return await self.repository.create(plan_id=plan_id, data=data)
+
+    async def get_by_plan_id(self, plan_id: int, user_id: int) -> list[WorkoutPlanExercise]:
+        await self.workout_plan_service.get_by_id(plan_id=plan_id, user_id=user_id)
+        return await self.repository.get_plan_by_id(plan_id=plan_id)

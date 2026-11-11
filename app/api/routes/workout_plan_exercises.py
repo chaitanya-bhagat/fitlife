@@ -58,3 +58,17 @@ async def create_workout_plan_exercise(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Exercise not found",
         ) from None
+
+@router.get("/{plan_id}/exercises", response_model=list[GetWorkoutPlanExercise], status_code=status.HTTP_200_OK)
+async def get_workout_plan_exercises(
+        plan_id: int,
+        current_user: User = Depends(get_current_user),
+        service: WorkoutPlanExerciseService = Depends(get_workout_plan_exercise_service),
+):
+    try:
+        return await service.get_by_plan_id(plan_id=plan_id, user_id=current_user.id)
+    except WorkoutPlanNotFoundError:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Workout plan not found",
+        ) from None

@@ -1,6 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.database.models.workout_plan_exercise import WorkoutPlanExercise
 from app.schemas.workout_plan_exercise import CreateWorkoutPlanExercise
+from sqlalchemy import select
 
 class WorkoutPlanExerciseRepository:
     def __init(self, session: AsyncSession) -> None:
@@ -18,3 +19,10 @@ class WorkoutPlanExerciseRepository:
         await self.session.commit()
         await self.session.refresh(plan_exercise)
         return plan_exercise
+
+    async def get_plan_by_id(self, plan_id:int) -> list[WorkoutPlanExercise]:
+        statement = (
+            select(WorkoutPlanExercise).where(WorkoutPlanExercise.workout_plan_id == plan_id).order_by(WorkoutPlanExercise.position.asc(), WorkoutPlanExercise.id.asc())
+        )
+        result = await self.session.execute(statement)
+        return list(result.scalars().all())
