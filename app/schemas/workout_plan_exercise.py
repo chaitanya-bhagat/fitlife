@@ -15,4 +15,3 @@ class GetWorkoutPlanExercise(BaseModel):
     position: int
 
     model_config = ConfigDict(from_attributes=True)
-

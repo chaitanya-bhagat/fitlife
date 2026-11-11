@@ -1,0 +1,24 @@
+from app.repositories.workout_plan_exercise import WorkoutPlanExerciseRepository
+from app.schemas.workout_plan_exercise import CreateWorkoutPlanExercise
+from app.database.models.workout_plan_exercise import WorkoutPlanExercise
+from app.services.workout_plan import WorkoutPlanService
+# from app.services.exercise import ExerciseNotFoundError
+from app.repositories.exercise import ExerciseRepository
+
+class ExerciseNotFoundError(Exception):
+    pass
+
+class WorkoutPlanExerciseService:
+    def __init__(self, repository: WorkoutPlanExerciseRepository, exercise_repository: ExerciseRepository, workout_plan_service: WorkoutPlanService) -> None:
+        self.repository = repository
+        self.exercise_repository = exercise_repository
+        self.workout_plan = workout_plan_service
+
+    async def create(self, plan_id: int, user_id: int,  data: CreateWorkoutPlanExercise) -> WorkoutPlanExercise:
+        await self.workout_plan.get_by_id(plan_id=plan_id, user_id=user_id)
+
+        exercise = await self.exercise_repository.get_by_id(exercise_id=data.exercise_id)
+        if exercise is None:
+            raise ExerciseNotFoundError()
+        
+        return await self.repository.create(plan_id=plan_id, data=data)
