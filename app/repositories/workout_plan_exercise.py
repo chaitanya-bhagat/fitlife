@@ -26,3 +26,15 @@ class WorkoutPlanExerciseRepository:
         )
         result = await self.session.execute(statement)
         return list(result.scalars().all())
+    
+    async def get_by_id(self, plan_id: int, plan_exercise_id: int) -> WorkoutPlanExercise | None:
+        statement = (
+            select(WorkoutPlanExercise).
+            where(WorkoutPlanExercise.id == plan_exercise_id, WorkoutPlanExercise.workout_plan_id == plan_id)
+        )
+        result = await self.session.execute(statement)
+        return result.scalar_one_or_none()
+
+    async def delete(self, plan_exercise: WorkoutPlanExercise) -> None:
+        await self.session.delete(plan_exercise)
+        await self.session.commit()

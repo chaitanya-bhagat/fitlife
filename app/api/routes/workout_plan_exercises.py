@@ -13,6 +13,7 @@ from app.services.workout_plan import WorkoutPlanService, WorkoutPlanNotFoundErr
 from app.services.workout_plan_exercise import (
     WorkoutPlanExerciseService,
     ExerciseNotFoundError,
+    WorkoutPlanExerciseNotFoundError,
 )
 
 from app.schemas.workout_plan_exercise import (
@@ -71,4 +72,24 @@ async def get_workout_plan_exercises(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Workout plan not found",
+        ) from None
+
+@router.delete("/{plan_id}/exercises/{plan_exercise_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def remove_exercise_from_plan(
+    plan_id: int,
+    plan_exercise_id: int,
+    current_user: User = Depends(get_current_user),
+    service: WorkoutPlanExerciseService = Depends(get_workout_plan_exercise_service),
+):
+    try:
+        await service.delete(plan_id=plan_id, plan_exercise_id=plan_exercise_id, user_id=current_user.id)
+    except WorkoutPlanNotFoundError:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Workout plan not found",
+        ) from None
+    except WorkoutPlanExerciseNotFoundError:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Workout plan exercise not found",
         ) from None

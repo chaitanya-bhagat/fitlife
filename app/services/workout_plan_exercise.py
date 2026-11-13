@@ -8,6 +8,9 @@ from app.repositories.exercise import ExerciseRepository
 class ExerciseNotFoundError(Exception):
     pass
 
+class WorkoutPlanExerciseNotFoundError(Exception):
+    pass
+
 class WorkoutPlanExerciseService:
     def __init__(self, repository: WorkoutPlanExerciseRepository, exercise_repository: ExerciseRepository, workout_plan_service: WorkoutPlanService) -> None:
         self.repository = repository
@@ -26,3 +29,10 @@ class WorkoutPlanExerciseService:
     async def get_by_plan_id(self, plan_id: int, user_id: int) -> list[WorkoutPlanExercise]:
         await self.workout_plan_service.get_by_id(plan_id=plan_id, user_id=user_id)
         return await self.repository.get_plan_by_id(plan_id=plan_id)
+
+    async def delete(self, plan_id: int, plan_exercise_id: int, user_id: int) -> None:
+        await self.workout_plan_service.get_by_id(plan_id=plan_id, user_id=user_id)
+        plan_exercise = await self.repository.get_by_id(plan_id=plan_id, plan_exercise_id=plan_exercise_id)
+        if plan_exercise is None:
+            raise WorkoutPlanExerciseNotFoundError()
+        await self.repository.delete(plan_exercise=plan_exercise)
