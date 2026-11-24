@@ -38,3 +38,11 @@ class WorkoutPlanExerciseRepository:
     async def delete(self, plan_exercise: WorkoutPlanExercise) -> None:
         await self.session.delete(plan_exercise)
         await self.session.commit()
+
+    async def update(self, plan_exercise: WorkoutPlanExercise, changes: dict) -> WorkoutPlanExercise:
+        for key, value in changes.items():
+            setattr(plan_exercise, key, value)
+        # self.session.add(plan_exercise)
+        await self.session.commit()
+        await self.session.refresh(plan_exercise)
+        return plan_exercise

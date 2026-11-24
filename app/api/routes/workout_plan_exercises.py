@@ -14,11 +14,13 @@ from app.services.workout_plan_exercise import (
     WorkoutPlanExerciseService,
     ExerciseNotFoundError,
     WorkoutPlanExerciseNotFoundError,
+    InvalidWorkoutPlanExerciseUpdateError,
 )
 
 from app.schemas.workout_plan_exercise import (
     CreateWorkoutPlanExercise,
     GetWorkoutPlanExercise,
+    UpdateWorkoutPlanExercise,
 )
 
 router = APIRouter(
@@ -92,4 +94,30 @@ async def remove_exercise_from_plan(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Workout plan exercise not found",
+        ) from None
+
+@router.patch("/{plan_id}/exercises/{plan_exercise_id}", response_model=GetWorkoutPlanExercise, status_code=status.HTTP_200_OK)
+async def update_plan_exercise(
+    plan_id: int,
+    plan_exercise_id: int,
+    payload: UpdateWorkoutPlanExercise,
+    current_user: User = Depends(get_current_user),
+    service: WorkoutPlanExerciseService = Depends(get_workout_plan_exercise_service),
+):
+    try:
+        return await service.update(plan_id=plan_id, plan_exercise_id=plan_exercise_id, user_id=current_user.id, data=payload)
+    except WorkoutPlanNotFoundError:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Workout plan not found",
+        ) from None
+    except WorkoutPlanExerciseNotFoundError:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Workout plan exercise not found",
+        ) from None
+    except InvalidWorkoutPlanExerciseUpdateError:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid update data provided",
         ) from None

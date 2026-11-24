@@ -15,3 +15,8 @@ class GetWorkoutPlanExercise(BaseModel):
     position: int
 
     model_config = ConfigDict(from_attributes=True)
+
+class UpdateWorkoutPlanExercise(BaseModel):
+    sets: int | None = Field(default=None, gt=0)
+    reps: int | None = Field(default=None, gt=0)
+    position: int | None = Field(default=None, gt=0)
