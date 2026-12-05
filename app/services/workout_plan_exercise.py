@@ -21,7 +21,7 @@ class WorkoutPlanExerciseService:
         self.workout_plan_service = workout_plan_service
 
     async def create(self, plan_id: int, user_id: int,  data: CreateWorkoutPlanExercise) -> WorkoutPlanExercise:
-        await self.workout_plan.get_by_id(plan_id=plan_id, user_id=user_id)
+        await self.workout_plan_service.get_by_id(plan_id=plan_id, user_id=user_id)
 
         exercise = await self.exercise_repository.get_by_id(exercise_id=data.exercise_id)
         if exercise is None:

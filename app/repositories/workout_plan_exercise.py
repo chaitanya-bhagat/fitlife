@@ -4,7 +4,7 @@ from app.schemas.workout_plan_exercise import CreateWorkoutPlanExercise
 from sqlalchemy import select
 
 class WorkoutPlanExerciseRepository:
-    def __init(self, session: AsyncSession) -> None:
+    def __init__(self, session: AsyncSession) -> None:
         self.session = session
 
     async def create(self, plan_id:int, data: CreateWorkoutPlanExercise) -> WorkoutPlanExercise:

@@ -22,7 +22,7 @@ class ExerciseRepository:
         await self.session.refresh(exercise)
         return exercise
 
-    async def get(self, exercise_id: int) -> Exercise:
+    async def get_by_id(self, exercise_id: int) -> Exercise:
         return await self.session.get(Exercise, exercise_id)
 
     async def list(self) -> list[Exercise]:

@@ -1,9 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.dependencies import get_db
+from app.api.dependencies.auth import get_db
 from app.database.models.user import User
-from app.api.dependencies import get_current_user
+from app.api.dependencies.auth import get_current_user
 
 from app.repositories.exercise import ExerciseRepository
 from app.repositories.workout_plan import WorkoutPlanRepository
